@@ -30,7 +30,6 @@
     .card { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 12px; }
     .row { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-bottom: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     .label-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .link-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; }
@@ -175,19 +174,27 @@
     <!-- GASTOS -->
     <div id="tab-gastos" class="section">
       <div class="card">
-        <div class="row-3">
-          <div><label for="gFecha">Fecha</label><input id="gFecha" type="date" /></div>
+        <div class="row-2">
+          <div><label for="gFecha">Fecha del gasto</label><input id="gFecha" type="date" /></div>
           <div><label for="gCat">Tipo</label><select id="gCat"><option>Compra de Mercadería</option><option>Gasto Operativo</option></select></div>
-          <div><label for="gMedio">Medio</label><select id="gMedio"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="tarjeta">Tarjeta</option></select></div>
         </div>
         <div class="row-2">
-          <div><label for="gDesc">Concepto</label><input id="gDesc" type="text" placeholder="Ej. Bolsas / Reposición" /></div>
+          <div><label for="gMedio">Medio</label><select id="gMedio"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="tarjeta">Tarjeta / Banco</option></select></div>
           <div><label for="gMonto">Monto (S/)</label><input id="gMonto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+        </div>
+        <div class="row" style="grid-template-columns:1fr;">
+          <div><label for="gDesc">Concepto</label><input id="gDesc" type="text" placeholder="Ej. Bolsas / Reposición" /></div>
         </div>
         <button id="btnGuardarGasto" class="btn-primary" style="width:100%;" onclick="guardarMovimiento('gasto')">Guardar Gasto en RAMOZI</button>
         <button id="btnCancelGasto" class="btn-cancel" onclick="limpiarGasto()">Cancelar edición</button>
       </div>
-      <div class="card"><strong style="display:block;margin-bottom:8px;">Gastos / Compras del día filtrado</strong><div id="listaGastos"></div></div>
+      <div class="card">
+        <div class="label-flex" style="margin-bottom:8px;">
+          <strong id="listaGastosTitle">Gastos / Compras · RAMOZI</strong>
+          <input id="filtroDiaGastos" type="date" style="width:auto;padding:5px 8px;font-size:13px;" onchange="renderAll()" />
+        </div>
+        <div id="listaGastos"></div>
+      </div>
     </div>
 
     <!-- CAJA DIA -->
@@ -334,11 +341,13 @@
       return data;
     }
 
-    document.getElementById('vFecha').value = hoyISO();
-    document.getElementById('gFecha').value = hoyISO();
-    document.getElementById('filtroDia').value = hoyISO();
-    document.getElementById('filtroMes').value = hoyISO().slice(0, 7);
-    document.getElementById('eFecha').value = hoyISO();
+    const fechaBase = hoyISO();
+    document.getElementById('vFecha').value = fechaBase;
+    document.getElementById('gFecha').value = fechaBase;
+    document.getElementById('filtroDia').value = fechaBase;
+    document.getElementById('filtroDiaGastos').value = fechaBase;
+    document.getElementById('filtroMes').value = fechaBase.slice(0, 7);
+    document.getElementById('eFecha').value = fechaBase;
 
     function actualizarTextoFecha() {
       const f = document.getElementById('filtroDia').value || hoyISO();
@@ -362,6 +371,7 @@
       document.getElementById('btnGuardarGasto').className = 'btn-primary' + (isL ? ' luchito' : '');
       document.getElementById('btnGuardarGasto').textContent = editGastoId ? `Actualizar en ${loc}` : `Guardar Gasto en ${loc}`;
       document.getElementById('listaVentasTitle').textContent = `Ventas · ${loc}`;
+      document.getElementById('listaGastosTitle').textContent = `Gastos / Compras · ${loc}`;
       renderAll();
     }
 
@@ -375,6 +385,7 @@
 
     function verDia(fechaISO) {
       document.getElementById('filtroDia').value = fechaISO;
+      document.getElementById('filtroDiaGastos').value = fechaISO;
       document.getElementById('vFecha').value = fechaISO;
       document.getElementById('gFecha').value = fechaISO;
       switchTab('vender', document.querySelectorAll('.nav button')[0]);
@@ -411,7 +422,7 @@
     function limpiarGasto() {
       editGastoId = null;
       ['gDesc','gMonto'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('gFecha').value = document.getElementById('filtroDia').value || hoyISO();
+      document.getElementById('gFecha').value = document.getElementById('filtroDiaGastos').value || hoyISO();
       document.getElementById('btnGuardarGasto').textContent = `Guardar Gasto en ${localActual}`;
       document.getElementById('btnCancelGasto').style.display = 'none';
     }
@@ -455,6 +466,7 @@
           if (!desc || (ef + ya + ta) <= 0) return alert('Ingresa descripción y al menos un monto.');
           payload = { local: localActual, tipo: 'venta', fecha: fechaRegistro, descripcion: desc, talla, efectivo: ef, yape: ya, tarjeta: ta };
           editId = editVentaId;
+          document.getElementById('filtroDia').value = fechaRegistro;
         } else {
           fechaRegistro = document.getElementById('gFecha').value || hoyISO();
           const cat = document.getElementById('gCat').value;
@@ -464,6 +476,7 @@
           if (!desc || monto <= 0) return alert('Ingresa concepto y monto.');
           payload = { local: localActual, tipo: 'gasto', fecha: fechaRegistro, categoria: cat, descripcion: desc, efectivo: medio==='efectivo'?monto:0, yape: medio==='yape'?monto:0, tarjeta: medio==='tarjeta'?monto:0 };
           editId = editGastoId;
+          document.getElementById('filtroDiaGastos').value = fechaRegistro;
         }
 
         if (cloudOk) {
@@ -491,6 +504,7 @@
       if (m.tipo === 'venta') {
         editVentaId = m.id;
         document.getElementById('vFecha').value = m.fecha || hoyISO();
+        document.getElementById('filtroDia').value = m.fecha || hoyISO();
         document.getElementById('vDesc').value = m.descripcion;
         document.getElementById('vTalla').value = m.talla || '-';
         document.getElementById('vEfec').value = m.efectivo > 0 ? m.efectivo : '';
@@ -503,6 +517,7 @@
       } else {
         editGastoId = m.id;
         document.getElementById('gFecha').value = m.fecha || hoyISO();
+        document.getElementById('filtroDiaGastos').value = m.fecha || hoyISO();
         document.getElementById('gCat').value = m.categoria || 'Gasto Operativo';
         document.getElementById('gDesc').value = m.descripcion;
         document.getElementById('gMedio').value = m.efectivo > 0 ? 'efectivo' : (m.yape > 0 ? 'yape' : 'tarjeta');
@@ -618,6 +633,7 @@
     function renderAll() {
       actualizarTextoFecha();
       const dia = document.getElementById('filtroDia').value || hoyISO();
+      const diaGasto = document.getElementById('filtroDiaGastos').value || dia;
       const mes = document.getElementById('filtroMes').value;
       const filtroC = document.getElementById('filtroCaja').value;
 
@@ -632,10 +648,10 @@
         return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)} ${m.talla&&m.talla!=='-'?'('+esc(m.talla)+')':''}</span></div><div class="item-amount">${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.hora||'')} · ${det}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
       }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin ventas en esta fecha.</p>';
 
-      const gastosDia = movimientos.filter(m => m.tipo === 'gasto' && m.fecha === dia && m.local === localActual);
+      const gastosDia = movimientos.filter(m => m.tipo === 'gasto' && m.fecha === diaGasto && m.local === localActual);
       document.getElementById('listaGastos').innerHTML = gastosDia.map(m => {
         const tot = Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta);
-        return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)}</span></div><div class="item-amount" style="color:var(--danger);">- ${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.categoria||'Gasto')}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
+        return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)}</span></div><div class="item-amount" style="color:var(--danger);">- ${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.fecha)} · ${esc(m.categoria||'Gasto')}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
       }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin gastos en esta fecha.</p>';
 
       const cajaMovs = movimientos.filter(m => m.fecha === dia && (filtroC === 'AMBOS' || m.local === localActual));
@@ -668,7 +684,6 @@
       document.getElementById('pYapeBar').style.width = pct(rY) + '%';
       document.getElementById('pTarjBar').style.width = pct(rT) + '%';
 
-      // Resumen de ventas por día (mes seleccionado)
       const diasMap = {};
       mesMovs.forEach(m => {
         const f = m.fecha || 'Sin fecha';
@@ -684,7 +699,6 @@
           `</tbody></table>`
         : '<p style="color:var(--muted);font-size:13px;">Sin ventas ni gastos en este mes.</p>';
 
-      // Resumen de ventas por mes (histórico)
       const mesesMap = {};
       localMovs.forEach(m => {
         const k = (m.fecha || '').slice(0, 7) || 'Sin mes';
