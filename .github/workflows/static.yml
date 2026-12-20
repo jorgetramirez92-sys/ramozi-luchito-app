@@ -1,0 +1,143 @@
+-- =====================================================================
+-- 1. CREACIÓN DE TABLAS, POLÍTICAS Y REALTIME EN SUPABASE
+-- =====================================================================
+create table if not exists movimientos (
+  id bigint generated always as identity primary key,
+  local text not null check (local in ('RAMOZI', 'LUCHITO')),
+  tipo text not null check (tipo in ('venta', 'gasto')),
+  fecha date not null default current_date,
+  hora text not null,
+  descripcion text not null,
+  talla text default '-',
+  categoria text default '',
+  efectivo numeric(10,2) default 0,
+  yape numeric(10,2) default 0,
+  tarjeta numeric(10,2) default 0,
+  created_at timestamptz default now()
+);
+
+create table if not exists envios (
+  id bigint generated always as identity primary key,
+  local text not null check (local in ('RAMOZI', 'LUCHITO')),
+  fecha date not null default current_date,
+  courier text not null,
+  orden text not null,
+  bultos integer default 1,
+  monto numeric(10,2) default 0,
+  observaciones text default '',
+  created_at timestamptz default now()
+);
+
+alter table movimientos enable row level security;
+alter table envios enable row level security;
+
+drop policy if exists "Acceso total movimientos" on movimientos;
+drop policy if exists "Acceso total envios" on envios;
+
+create policy "Acceso total movimientos" on movimientos for all using (true) with check (true);
+create policy "Acceso total envios" on envios for all using (true) with check (true);
+
+alter publication supabase_realtime add table movimientos;
+alter publication supabase_realtime add table envios;
+
+-- =====================================================================
+-- 2. INSERCIÓN DE LAS 88 VENTAS DE RAMOZI (UNIFICADAS AL 2026-12-19)
+--    Total: Efectivo S/ 4,983.00 | Yape S/ 2,052.00 | Tarjeta S/ 110.00 | Total S/ 7,145.00
+-- =====================================================================
+insert into movimientos (local, tipo, fecha, hora, descripcion, talla, categoria, efectivo, yape, tarjeta) values
+  ('RAMOZI', 'venta', '2026-12-19', '00:10', 'Total', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:10', 'Total', '-', '', 80.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 115.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 40.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 118.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 80.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 165.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 140.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Totql', '-', '', 45.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:09', 'Total', '-', '', 120.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:08', 'Total', '-', '', 105.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:04', 'Total', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:04', 'Total', '-', '', 148.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:03', 'Total', '-', '', 120.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:03', 'Total', '-', '', 190.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:03', 'Pantalon', '-', '', 0.00, 75.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:02', 'Polo', '-', '', 0.00, 15.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '00:00', 'Total', '-', '', 0.00, 0.00, 110.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:59', 'Shees +polos', '-', '', 300.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:58', 'Polo', '-', '', 40.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:58', '2 shores  2 polos', '-', '', 235.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:57', 'Polo', '-', '', 95.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:56', 'Reintegro', '-', '', 9.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:55', 'Polo', '-', '', 45.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:55', 'Polo', '-', '', 45.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:54', 'Short', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:53', 'Short', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:53', 'Polo', '-', '', 45.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:52', 'Short', '-', '', 70.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:52', 'Polo', '-', '', 38.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:52', 'Polo', '-', '', 48.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:51', 'Polo', '-', '', 43.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:51', 'Pantalón', '-', '', 73.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:51', 'Polo importado', '-', '', 95.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:50', 'Polo', '-', '', 40.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:50', 'Short', '-', '', 65.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:47', 'Polo', '-', '', 38.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:47', 'Polo', '-', '', 38.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:47', '2 shores', '-', '', 135.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:47', 'Conjunto', '-', '', 0.00, 70.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:46', 'Short +polo', '-', '', 0.00, 101.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:45', '2 polo + short', '-', '', 0.00, 150.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:44', 'Conjunto +  short+polo', '-', '', 0.00, 184.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:43', 'Pantalón', '-', '', 0.00, 75.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:41', 'Diferencia', '-', '', 0.00, 2.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:41', 'Polo', '-', '', 0.00, 40.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:41', 'Pantalón + polo', '-', '', 0.00, 150.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:40', 'Pantalón + polo', '-', '', 0.00, 130.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:39', 'Pantalón + polo', '-', '', 0.00, 130.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:39', 'Polo+short', '-', '', 0.00, 146.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:38', 'Polo', '-', '', 0.00, 50.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:38', 'Polo', '-', '', 0.00, 60.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:37', 'Pantalón', '-', '', 0.00, 73.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:37', 'Polo', '-', '', 0.00, 43.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:37', 'Polo', '-', '', 0.00, 38.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:37', 'Polo', '-', '', 0.00, 38.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:36', 'Polo', '-', '', 0.00, 38.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:36', 'Short', '-', '', 0.00, 65.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:36', 'Conjunto 70', '-', '', 0.00, 70.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:35', 'Polo', '-', '', 0.00, 45.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:35', 'Short', '-', '', 0.00, 73.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:35', 'Conjunto', '-', '', 0.00, 80.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:34', 'Polo', '-', '', 0.00, 38.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:34', '2 polos', '-', '', 90.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:33', 'Polo', '-', '', 38.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:33', 'Polo + short', '-', '', 106.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:33', 'Conjunto', '-', '', 73.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:32', 'Short', '-', '', 78.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:32', 'Polo', '-', '', 95.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:32', '3 polos', '-', '', 130.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:31', 'Polo', '-', '', 43.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:31', 'Pantalón', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:30', 'X cambio', '-', '', 20.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:30', 'Polo', '-', '', 38.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:30', 'Conjunto', '-', '', 0.00, 73.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:29', 'Conjunto', '-', '', 73.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:28', 'Conjunto', '-', '', 80.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:28', 'Conjunto', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:28', 'Conjunto', '-', '', 70.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:28', 'Pantalon', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:27', 'Polo', '-', '', 38.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:27', '2 shores', '-', '', 140.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:26', 'Conjunto', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:25', 'Short', '-', '', 68.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:25', 'Short', '-', '', 75.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:24', 'Polo', '-', '', 45.00, 0.00, 0.00),
+  ('RAMOZI', 'venta', '2026-12-19', '23:23', 'Polo', '-', '', 45.00, 0.00, 0.00),
+  ('LUCHITO', 'gasto', '2026-12-19', '23:48', 'Bolsa', '-', 'Compra de Mercadería', 30.00, 0.00, 0.00);
+
+-- =====================================================================
+-- 3. INSERCIÓN DE ENVÍOS (TPP COURIER y BARDALES E.I.R.L.)
+-- =====================================================================
+insert into envios (local, fecha, courier, orden, bultos, monto, observaciones) values
+  ('RAMOZI', '2026-12-14', 'TPP COURIER', '0013-00162141', 1, 93.00, 'PQTE CON PRENDAS · Dest. Jorge Luis Ramirez Mazuca · Calle Moore 788'),
+  ('LUCHITO', '2026-12-18', 'BARDALES E.I.R.L.', 'B001-00038794', 2, 266.40, 'Ropa · 2 paquetes · Pago contraentrega / cuota 1');
