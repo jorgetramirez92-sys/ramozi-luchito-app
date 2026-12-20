@@ -31,7 +31,7 @@
     .row { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-bottom: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
-    .label-flex { display: flex; justify-content: space-between; align-items: center; }
+    .label-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .link-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; }
     input, select { width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: #fff; color: var(--text); outline: none; }
     .pay-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
@@ -75,6 +75,10 @@
     .bar-fill { height: 100%; background: var(--black); }
     .bar-fill.yape { background: var(--purple); }
     .bar-fill.tarjeta { background: var(--green); }
+    .day-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .day-table th { text-align: left; font-size: 11px; color: var(--muted); padding: 6px 4px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+    .day-table td { padding: 8px 4px; border-bottom: 1px solid #f3f4f6; font-weight: 700; }
+    .day-table tr:last-child td { border-bottom: 0; }
     .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 50; }
     .nav button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; cursor: pointer; }
     .nav button.active { color: var(--green); }
@@ -97,7 +101,7 @@
           </div>
         </div>
         <div class="today-box">
-          <div id="todayLabel" class="today-label">VENTAS HOY · RAMOZI</div>
+          <div id="todayLabel" class="today-label">VENTAS DEL DÍA · RAMOZI</div>
           <div id="todayTotal" class="today-total">S/ 0.00</div>
         </div>
       </div>
@@ -148,10 +152,14 @@
         </div>
         <button id="btnCancelVenta" class="btn-cancel" onclick="limpiarVenta()">Cancelar edición</button>
       </div>
+
       <div class="card">
         <div class="label-flex" style="margin-bottom:8px;">
-          <strong id="listaVentasTitle">Ventas de hoy · RAMOZI</strong>
-          <span id="listaVentasCount" style="font-size:12px;color:var(--muted);">0 registros</span>
+          <div>
+            <strong id="listaVentasTitle">Ventas · RAMOZI</strong>
+            <div id="listaVentasCount" style="font-size:12px;color:var(--muted);">0 registros</div>
+          </div>
+          <input id="filtroDia" type="date" style="width:auto;padding:5px 8px;font-size:13px;" onchange="renderAll()" />
         </div>
         <div id="listaVentas"></div>
       </div>
@@ -171,7 +179,7 @@
         <button id="btnGuardarGasto" class="btn-primary" style="width:100%;" onclick="guardarMovimiento('gasto')">Guardar Gasto en RAMOZI</button>
         <button id="btnCancelGasto" class="btn-cancel" onclick="limpiarGasto()">Cancelar edición</button>
       </div>
-      <div class="card"><strong style="display:block;margin-bottom:8px;">Gastos / Compras de hoy</strong><div id="listaGastos"></div></div>
+      <div class="card"><strong style="display:block;margin-bottom:8px;">Gastos / Compras del día seleccionado</strong><div id="listaGastos"></div></div>
     </div>
 
     <!-- CAJA DIA -->
@@ -209,6 +217,11 @@
         <div class="bar-row"><div class="bar-head"><span>Efectivo</span><span id="pEfecTxt">S/ 0.00 (0%)</span></div><div class="bar-track"><div id="pEfecBar" class="bar-fill" style="width:0%;"></div></div></div>
         <div class="bar-row"><div class="bar-head"><span style="color:var(--purple);">Yape</span><span id="pYapeTxt">S/ 0.00 (0%)</span></div><div class="bar-track"><div id="pYapeBar" class="bar-fill yape" style="width:0%;"></div></div></div>
         <div class="bar-row"><div class="bar-head"><span style="color:var(--green);">Tarjeta</span><span id="pTarjTxt">S/ 0.00 (0%)</span></div><div class="bar-track"><div id="pTarjBar" class="bar-fill tarjeta" style="width:0%;"></div></div></div>
+      </div>
+
+      <div class="card">
+        <strong style="display:block;margin-bottom:8px;">Resumen Día por Día</strong>
+        <div id="tablaPorDia"></div>
       </div>
 
       <div class="card">
@@ -272,6 +285,11 @@
     const horaActual = () => new Date().toTimeString().slice(0,5);
     const fmt = (n) => 'S/ ' + Number(n || 0).toFixed(2);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtFechaCorta = (iso) => {
+      if (!iso || !iso.includes('-')) return iso || '';
+      const [, m, d] = iso.split('-');
+      return `${d}/${m}`;
+    };
 
     function guardarCacheLocal() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ movimientos, envios })); } catch (_) {}
@@ -303,13 +321,17 @@
       return data;
     }
 
-    const fechaTexto = (() => {
-      const [y, m, d] = hoyISO().split('-').map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString('es-PE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-    })();
-    document.getElementById('brandDate').textContent = fechaTexto;
+    document.getElementById('filtroDia').value = hoyISO();
     document.getElementById('filtroMes').value = hoyISO().slice(0, 7);
     document.getElementById('eFecha').value = hoyISO();
+
+    function actualizarTextoFecha() {
+      const f = document.getElementById('filtroDia').value || hoyISO();
+      const [y, m, d] = f.split('-').map(Number);
+      document.getElementById('brandDate').textContent = new Date(y, m - 1, d).toLocaleDateString('es-PE', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      });
+    }
 
     function setLocal(loc) {
       localActual = loc;
@@ -317,14 +339,14 @@
       document.getElementById('brandBadge').textContent = isL ? 'L' : 'R';
       document.getElementById('brandBadge').className = 'badge' + (isL ? ' luchito' : '');
       document.getElementById('brandName').textContent = loc;
-      document.getElementById('todayLabel').textContent = `VENTAS HOY · ${loc}`;
+      document.getElementById('todayLabel').textContent = `VENTAS DEL DÍA · ${loc}`;
       document.getElementById('btnRamozi').className = isL ? '' : 'active-ramozi';
       document.getElementById('btnLuchito').className = isL ? 'active-luchito' : '';
       document.getElementById('btnGuardarVenta').className = 'btn-primary' + (isL ? ' luchito' : '');
       document.getElementById('btnGuardarVenta').textContent = editVentaId ? `Actualizar en ${loc}` : `Guardar Venta en ${loc}`;
       document.getElementById('btnGuardarGasto').className = 'btn-primary' + (isL ? ' luchito' : '');
       document.getElementById('btnGuardarGasto').textContent = editGastoId ? `Actualizar en ${loc}` : `Guardar Gasto en ${loc}`;
-      document.getElementById('listaVentasTitle').textContent = `Ventas de hoy · ${loc}`;
+      document.getElementById('listaVentasTitle').textContent = `Ventas · ${loc}`;
       renderAll();
     }
 
@@ -334,6 +356,11 @@
       document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderAll();
+    }
+
+    function verDia(fechaISO) {
+      document.getElementById('filtroDia').value = fechaISO;
+      switchTab('vender', document.querySelectorAll('.nav button')[0]);
     }
 
     function actualizarTotalVenta() {
@@ -391,6 +418,7 @@
     async function guardarMovimiento(tipo) {
       if (guardando) return;
       const btn = tipo === 'venta' ? document.getElementById('btnGuardarVenta') : document.getElementById('btnGuardarGasto');
+      const fechaSel = document.getElementById('filtroDia').value || hoyISO();
       guardando = true; btn.disabled = true;
       try {
         let payload, editId;
@@ -417,12 +445,12 @@
           if (editId) {
             await sbFetch(`movimientos?id=eq.${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
           } else {
-            await sbFetch('movimientos', { method: 'POST', body: JSON.stringify({ ...payload, fecha: hoyISO(), hora: horaActual() }) });
+            await sbFetch('movimientos', { method: 'POST', body: JSON.stringify({ ...payload, fecha: fechaSel, hora: horaActual() }) });
           }
           await cargarDatos();
         } else {
           if (editId) movimientos = movimientos.map(m => m.id === editId ? { ...m, ...payload } : m);
-          else movimientos.unshift({ id: Date.now(), ...payload, fecha: hoyISO(), hora: horaActual() });
+          else movimientos.unshift({ id: Date.now(), ...payload, fecha: fechaSel, hora: horaActual() });
           guardarCacheLocal(); renderAll();
         }
         tipo === 'venta' ? limpiarVenta() : limpiarGasto();
@@ -561,28 +589,29 @@
     }
 
     function renderAll() {
-      const hoy = hoyISO();
+      actualizarTextoFecha();
+      const dia = document.getElementById('filtroDia').value || hoyISO();
       const mes = document.getElementById('filtroMes').value;
       const filtroC = document.getElementById('filtroCaja').value;
 
-      const ventasHoy = movimientos.filter(m => m.tipo === 'venta' && m.fecha === hoy && m.local === localActual);
-      const totalHoy = ventasHoy.reduce((s, m) => s + Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta), 0);
-      document.getElementById('todayTotal').textContent = fmt(totalHoy);
-      document.getElementById('listaVentasCount').textContent = `${ventasHoy.length} registros`;
+      const ventasDia = movimientos.filter(m => m.tipo === 'venta' && m.fecha === dia && m.local === localActual);
+      const totalDia = ventasDia.reduce((s, m) => s + Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta), 0);
+      document.getElementById('todayTotal').textContent = fmt(totalDia);
+      document.getElementById('listaVentasCount').textContent = `${ventasDia.length} registros`;
 
-      document.getElementById('listaVentas').innerHTML = ventasHoy.map(m => {
+      document.getElementById('listaVentas').innerHTML = ventasDia.map(m => {
         const tot = Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta);
         const det = [m.efectivo>0?`Efec. ${fmt(m.efectivo)}`:'', m.yape>0?`Yape ${fmt(m.yape)}`:'', m.tarjeta>0?`Tarj. ${fmt(m.tarjeta)}`:''].filter(Boolean).join(' · ');
         return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)} ${m.talla&&m.talla!=='-'?'('+esc(m.talla)+')':''}</span></div><div class="item-amount">${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.hora||'')} · ${det}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
-      }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin ventas hoy.</p>';
+      }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin ventas en esta fecha.</p>';
 
-      const gastosHoy = movimientos.filter(m => m.tipo === 'gasto' && m.fecha === hoy && m.local === localActual);
-      document.getElementById('listaGastos').innerHTML = gastosHoy.map(m => {
+      const gastosDia = movimientos.filter(m => m.tipo === 'gasto' && m.fecha === dia && m.local === localActual);
+      document.getElementById('listaGastos').innerHTML = gastosDia.map(m => {
         const tot = Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta);
         return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)}</span></div><div class="item-amount" style="color:var(--danger);">- ${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.categoria||'Gasto')}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
-      }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin gastos hoy.</p>';
+      }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin gastos en esta fecha.</p>';
 
-      const cajaMovs = movimientos.filter(m => m.fecha === hoy && (filtroC === 'AMBOS' || m.local === localActual));
+      const cajaMovs = movimientos.filter(m => m.fecha === dia && (filtroC === 'AMBOS' || m.local === localActual));
       const cEf = cajaMovs.filter(m=>m.tipo==='venta').reduce((s,m)=>s+Number(m.efectivo),0);
       const cYa = cajaMovs.filter(m=>m.tipo==='venta').reduce((s,m)=>s+Number(m.yape),0);
       const cTa = cajaMovs.filter(m=>m.tipo==='venta').reduce((s,m)=>s+Number(m.tarjeta),0);
@@ -610,6 +639,21 @@
       document.getElementById('pEfecBar').style.width = pct(rE) + '%';
       document.getElementById('pYapeBar').style.width = pct(rY) + '%';
       document.getElementById('pTarjBar').style.width = pct(rT) + '%';
+
+      const diasMap = {};
+      mesMovs.forEach(m => {
+        const f = m.fecha || 'Sin fecha';
+        if (!diasMap[f]) diasMap[f] = { fecha: f, ventas: 0, gastos: 0 };
+        const tot = Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta);
+        if (m.tipo === 'venta') diasMap[f].ventas += tot;
+        else diasMap[f].gastos += tot;
+      });
+      const diasOrd = Object.values(diasMap).sort((a, b) => b.fecha.localeCompare(a.fecha));
+      document.getElementById('tablaPorDia').innerHTML = diasOrd.length
+        ? `<table class="day-table"><thead><tr><th>Fecha</th><th>Ventas</th><th>Salidas</th><th>Balance</th></tr></thead><tbody>` +
+          diasOrd.map(d => `<tr style="cursor:pointer;" onclick="verDia('${esc(d.fecha)}')"><td>${esc(fmtFechaCorta(d.fecha))}</td><td style="color:var(--green);">${fmt(d.ventas)}</td><td style="color:var(--danger);">${fmt(d.gastos)}</td><td>${fmt(d.ventas - d.gastos)}</td></tr>`).join('') +
+          `</tbody></table>`
+        : '<p style="color:var(--muted);font-size:13px;">Sin movimientos en este mes.</p>';
 
       document.getElementById('listaEnvios').innerHTML = envios.map(e => `<div class="item"><div class="item-top"><div><span class="tag ${e.local==='LUCHITO'?'luchito':''}">${esc(e.local)}</span><span class="item-title">${esc(e.courier)} · ${esc(e.orden)}</span></div><div class="item-amount">${fmt(e.monto)}</div></div><div class="item-bottom"><span>${esc(e.fecha)} · ${esc(e.bultos)} bulto(s) ${e.observaciones?'· '+esc(e.observaciones):''}</span><span class="item-actions"><button class="del" onclick="borrarEnvio(${e.id})">Borrar</button></span></div></div>`).join('') || '<p style="color:var(--muted);font-size:13px;">Sin envíos registrados.</p>';
     }
