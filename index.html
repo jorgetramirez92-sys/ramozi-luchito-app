@@ -7,30 +7,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --green: #16a34a;
-      --purple: #7c3aed;
-      --blue: #059669;
-      --black: #111827;
-      --danger: #dc2626;
+      --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280;
+      --border: #e5e7eb; --green: #16a34a; --purple: #7c3aed; --blue: #059669;
+      --black: #111827; --danger: #dc2626;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
     .container { max-width: 480px; margin: 0 auto; padding: 12px; }
-    .header {
-      background: var(--card); border-radius: 16px; padding: 12px 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 12px;
-    }
+    .header { background: var(--card); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 12px; }
     .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .badge {
-      width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-      color: #fff; font-weight: 800; font-size: 18px; background: var(--black);
-    }
+    .badge { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 18px; background: var(--black); }
     .badge.luchito { background: var(--green); }
     .brand-name { font-weight: 800; font-size: 16px; line-height: 1.1; }
     .brand-date { font-size: 12px; color: var(--muted); }
@@ -38,27 +25,16 @@
     .today-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: .4px; }
     .today-total { font-size: 18px; font-weight: 800; color: var(--green); }
     .switch { display: grid; grid-template-columns: 1fr 1fr; background: #f3f4f6; padding: 4px; border-radius: 10px; gap: 4px; }
-    .switch button {
-      border: 0; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px;
-      background: transparent; color: var(--muted); cursor: pointer;
-    }
+    .switch button { border: 0; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px; background: transparent; color: var(--muted); cursor: pointer; }
     .switch button.active-ramozi { background: var(--black); color: #fff; }
     .switch button.active-luchito { background: var(--green); color: #fff; }
-
-    .card {
-      background: var(--card); border-radius: 16px; padding: 14px;
-      box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 12px;
-    }
+    .card { background: var(--card); border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 12px; }
     .row { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-bottom: 12px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     .label-flex { display: flex; justify-content: space-between; align-items: center; }
     .link-btn { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0; }
-    input, select {
-      width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 15px; background: #fff; color: var(--text); outline: none;
-    }
-    input:focus, select:focus { border-color: var(--black); }
+    input, select { width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: #fff; color: var(--text); outline: none; }
     .pay-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .pay-box { border: 1.5px solid var(--border); border-radius: 12px; padding: 8px; }
     .pay-box.yape { border-color: #c4b5fd; background: #faf5ff; }
@@ -69,63 +45,45 @@
     .pay-box input { border: 0; background: transparent; padding: 2px 0; font-size: 16px; font-weight: 700; }
     .quick-pay { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; justify-content: space-between; }
     .quick-pay-btns { display: flex; gap: 4px; }
-    .chip {
-      border: 0; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-      background: #e5e7eb; color: #111;
-    }
+    .chip { border: 0; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; background: #e5e7eb; color: #111; }
     .chip.yape { background: #ede9fe; color: var(--purple); }
     .chip.tarjeta { background: #d1fae5; color: var(--blue); }
-
     .total-save { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
     .total-num { font-size: 22px; font-weight: 800; }
-    .btn-primary {
-      flex: 1; background: var(--black); color: #fff; border: 0; border-radius: 12px;
-      padding: 13px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
-    }
+    .btn-primary { flex: 1; background: var(--black); color: #fff; border: 0; border-radius: 12px; padding: 13px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-primary.luchito { background: var(--green); }
     .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
-    .btn-cancel {
-      width: 100%; margin-top: 8px; background: #fee2e2; color: var(--danger); border: 0;
-      border-radius: 10px; padding: 9px; font-weight: 700; cursor: pointer; display: none;
-    }
-
-    .item {
-      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-      margin-bottom: 8px; background: #fff;
-    }
+    .btn-secondary { background: #fff; color: var(--text); border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-cancel { width: 100%; margin-top: 8px; background: #fee2e2; color: var(--danger); border: 0; border-radius: 10px; padding: 9px; font-weight: 700; cursor: pointer; display: none; }
+    .item { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
     .item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .tag {
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
-      background: #e5e7eb; color: #111; margin-right: 6px;
-    }
+    .tag { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #e5e7eb; color: #111; margin-right: 6px; }
     .tag.luchito { background: #dcfce7; color: #166534; }
     .item-title { font-weight: 700; font-size: 14px; }
     .item-amount { font-weight: 800; font-size: 15px; color: var(--green); }
     .item-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
-    .item-actions button {
-      background: none; border: 0; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 8px; color: var(--muted);
-    }
+    .item-actions button { background: none; border: 0; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 8px; color: var(--muted); }
     .item-actions button.del { color: var(--danger); }
-
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .kpi { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
     .kpi small { font-size: 11px; color: var(--muted); font-weight: 700; }
     .kpi div { font-size: 18px; font-weight: 800; margin-top: 2px; }
     .kpi.highlight { background: #ecfdf5; border-color: #a7f3d0; grid-column: span 2; }
     .kpi.highlight div { color: #065f46; font-size: 22px; }
-
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 50;
-    }
-    .nav button {
-      background: none; border: 0; display: flex; flex-direction: column; align-items: center;
-      font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; cursor: pointer;
-    }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--black); }
+    .bar-fill.yape { background: var(--purple); }
+    .bar-fill.tarjeta { background: var(--green); }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 50; }
+    .nav button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; cursor: pointer; }
     .nav button.active { color: var(--green); }
     .section { display: none; }
     .section.active { display: block; }
-    .status { font-size: 11px; text-align: center; color: var(--muted); margin-bottom: 8px; }
+    .status { font-size: 11px; text-align: center; color: var(--muted); margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; }
+    .status.ok { background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .status.err { background: #fee2e2; color: var(--danger); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -172,7 +130,6 @@
             </select>
           </div>
         </div>
-
         <div class="quick-pay">
           <label style="margin:0;">Pago combinado</label>
           <div class="quick-pay-btns">
@@ -181,32 +138,17 @@
             <button class="chip tarjeta" onclick="todoA('tarjeta')">Tarj.</button>
           </div>
         </div>
-
         <div class="pay-grid">
-          <div class="pay-box">
-            <span>Efectivo</span>
-            <input id="vEfec" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="actualizarTotalVenta()" />
-          </div>
-          <div class="pay-box yape">
-            <span>Yape</span>
-            <input id="vYape" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="actualizarTotalVenta()" />
-          </div>
-          <div class="pay-box tarjeta">
-            <span>Tarjeta</span>
-            <input id="vTarj" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="actualizarTotalVenta()" />
-          </div>
+          <div class="pay-box"><span>Efectivo</span><input id="vEfec" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="actualizarTotalVenta()" /></div>
+          <div class="pay-box yape"><span>Yape</span><input id="vYape" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="actualizarTotalVenta()" /></div>
+          <div class="pay-box tarjeta"><span>Tarjeta</span><input id="vTarj" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="actualizarTotalVenta()" /></div>
         </div>
-
         <div class="total-save">
-          <div>
-            <small style="color:var(--muted);font-weight:700;">Total venta</small>
-            <div id="vTotalDisplay" class="total-num">S/ 0.00</div>
-          </div>
+          <div><small style="color:var(--muted);font-weight:700;">Total venta</small><div id="vTotalDisplay" class="total-num">S/ 0.00</div></div>
           <button id="btnGuardarVenta" class="btn-primary" onclick="guardarMovimiento('venta')">Guardar Venta en RAMOZI</button>
         </div>
         <button id="btnCancelVenta" class="btn-cancel" onclick="limpiarVenta()">Cancelar edición</button>
       </div>
-
       <div class="card">
         <div class="label-flex" style="margin-bottom:8px;">
           <strong id="listaVentasTitle">Ventas de hoy · RAMOZI</strong>
@@ -220,40 +162,17 @@
     <div id="tab-gastos" class="section">
       <div class="card">
         <div class="row-2">
-          <div>
-            <label for="gCat">Tipo</label>
-            <select id="gCat">
-              <option>Compra de Mercadería</option>
-              <option>Gasto Operativo</option>
-            </select>
-          </div>
-          <div>
-            <label for="gMedio">Medio</label>
-            <select id="gMedio">
-              <option value="efectivo">Efectivo</option>
-              <option value="yape">Yape</option>
-              <option value="tarjeta">Tarjeta / Banco</option>
-            </select>
-          </div>
+          <div><label for="gCat">Tipo</label><select id="gCat"><option>Compra de Mercadería</option><option>Gasto Operativo</option></select></div>
+          <div><label for="gMedio">Medio</label><select id="gMedio"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="tarjeta">Tarjeta / Banco</option></select></div>
         </div>
         <div class="row-2">
-          <div>
-            <label for="gDesc">Concepto</label>
-            <input id="gDesc" type="text" placeholder="Ej. Bolsas / Reposición" />
-          </div>
-          <div>
-            <label for="gMonto">Monto (S/)</label>
-            <input id="gMonto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
+          <div><label for="gDesc">Concepto</label><input id="gDesc" type="text" placeholder="Ej. Bolsas / Reposición" /></div>
+          <div><label for="gMonto">Monto (S/)</label><input id="gMonto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
         </div>
         <button id="btnGuardarGasto" class="btn-primary" style="width:100%;" onclick="guardarMovimiento('gasto')">Guardar Gasto en RAMOZI</button>
         <button id="btnCancelGasto" class="btn-cancel" onclick="limpiarGasto()">Cancelar edición</button>
       </div>
-
-      <div class="card">
-        <strong style="display:block;margin-bottom:8px;">Gastos / Compras de hoy</strong>
-        <div id="listaGastos"></div>
-      </div>
+      <div class="card"><strong style="display:block;margin-bottom:8px;">Gastos / Compras de hoy</strong><div id="listaGastos"></div></div>
     </div>
 
     <!-- CAJA DIA -->
@@ -267,10 +186,7 @@
           </select>
         </div>
         <div class="kpi-grid">
-          <div class="kpi highlight">
-            <small>EFECTIVO FÍSICO EN CAJA (Ventas Efec. - Gastos Efec.)</small>
-            <div id="cEfecCaja">S/ 0.00</div>
-          </div>
+          <div class="kpi highlight"><small>EFECTIVO FÍSICO EN CAJA (Ventas Efec. - Gastos Efec.)</small><div id="cEfecCaja">S/ 0.00</div></div>
           <div class="kpi"><small>Ventas Efectivo</small><div id="cEfec">S/ 0.00</div></div>
           <div class="kpi"><small>Ventas Yape</small><div id="cYape" style="color:var(--purple);">S/ 0.00</div></div>
           <div class="kpi"><small>Ventas Tarjeta</small><div id="cTarj" style="color:var(--blue);">S/ 0.00</div></div>
@@ -289,13 +205,21 @@
         <div class="kpi-grid">
           <div class="kpi"><small>Total Ventas</small><div id="rVentas" style="color:var(--green);">S/ 0.00</div></div>
           <div class="kpi"><small>Total Gastos/Compras</small><div id="rGastos" style="color:var(--danger);">S/ 0.00</div></div>
-          <div class="kpi highlight">
-            <small>GANANCIA NETA DEL MES</small>
-            <div id="rGanancia">S/ 0.00</div>
-          </div>
-          <div class="kpi"><small>Yape (Mes)</small><div id="rYape" style="color:var(--purple);">S/ 0.00</div></div>
-          <div class="kpi"><small>Tarjeta (Mes)</small><div id="rTarj" style="color:var(--blue);">S/ 0.00</div></div>
+          <div class="kpi highlight"><small>GANANCIA NETA DEL MES</small><div id="rGanancia">S/ 0.00</div></div>
         </div>
+        <div class="bar-row"><div class="bar-head"><span>Efectivo</span><span id="pEfecTxt">S/ 0.00 (0%)</span></div><div class="bar-track"><div id="pEfecBar" class="bar-fill" style="width:0%;"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span style="color:var(--purple);">Yape</span><span id="pYapeTxt">S/ 0.00 (0%)</span></div><div class="bar-track"><div id="pYapeBar" class="bar-fill yape" style="width:0%;"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span style="color:var(--green);">Tarjeta</span><span id="pTarjTxt">S/ 0.00 (0%)</span></div><div class="bar-track"><div id="pTarjBar" class="bar-fill tarjeta" style="width:0%;"></div></div></div>
+      </div>
+
+      <div class="card">
+        <strong style="display:block;margin-bottom:8px;">Respaldo y Restauración</strong>
+        <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="exportarCSV()">Exportar Excel (.csv)</button>
+        <div class="row-2" style="margin-bottom:0;">
+          <button class="btn-secondary" onclick="exportarJSON()">Respaldo (.json)</button>
+          <button class="btn-secondary" onclick="document.getElementById('inputJson').click()">Restaurar (.json)</button>
+        </div>
+        <input id="inputJson" type="file" accept=".json,application/json" style="display:none;" onchange="importarJSON(event)" />
       </div>
     </div>
 
@@ -303,41 +227,20 @@
     <div id="tab-envios" class="section">
       <div class="card">
         <div class="row-2">
-          <div>
-            <label for="eFecha">Fecha</label>
-            <input id="eFecha" type="date" />
-          </div>
-          <div>
-            <label for="eCourier">Courier / Agencia</label>
-            <input id="eCourier" type="text" placeholder="Ej. TPP COURIER" />
-          </div>
+          <div><label for="eFecha">Fecha</label><input id="eFecha" type="date" /></div>
+          <div><label for="eCourier">Courier / Agencia</label><input id="eCourier" type="text" placeholder="Ej. TPP COURIER" /></div>
         </div>
         <div class="row-2">
-          <div>
-            <label for="eOrden">Nro Orden / Boleta</label>
-            <input id="eOrden" type="text" placeholder="Ej. B001-00038794" />
-          </div>
-          <div>
-            <label for="eBultos">Bultos</label>
-            <input id="eBultos" type="number" value="1" min="1" />
-          </div>
+          <div><label for="eOrden">Nro Orden / Boleta</label><input id="eOrden" type="text" placeholder="Ej. B001-00038794" /></div>
+          <div><label for="eBultos">Bultos</label><input id="eBultos" type="number" value="1" min="1" /></div>
         </div>
         <div class="row-2">
-          <div>
-            <label for="eMonto">Monto (S/)</label>
-            <input id="eMonto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />
-          </div>
-          <div>
-            <label for="eObs">Observaciones</label>
-            <input id="eObs" type="text" placeholder="Ej. 2 paquetes" />
-          </div>
+          <div><label for="eMonto">Monto (S/)</label><input id="eMonto" type="number" step="0.01" inputmode="decimal" placeholder="0.00" /></div>
+          <div><label for="eObs">Observaciones</label><input id="eObs" type="text" placeholder="Ej. 2 paquetes" /></div>
         </div>
         <button id="btnGuardarEnvio" class="btn-primary" style="width:100%;" onclick="guardarEnvio()">Guardar Envío</button>
       </div>
-      <div class="card">
-        <strong style="display:block;margin-bottom:8px;">Paquetes registrados</strong>
-        <div id="listaEnvios"></div>
-      </div>
+      <div class="card"><strong style="display:block;margin-bottom:8px;">Paquetes registrados</strong><div id="listaEnvios"></div></div>
     </div>
   </div>
 
@@ -350,11 +253,16 @@
   </nav>
 
   <script>
+    // =========================================================================
+    // PEGA AQUÍ TU CLAVE PÚBLICA DE SUPABASE (Settings -> API Keys -> anon/public)
+    // =========================================================================
     const SUPABASE_URL = 'https://uxafmklxazxnqhnjcuvy.supabase.co';
     const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_ANON_KEY';
+    // =========================================================================
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    const STORAGE_KEY = 'ramozi_luchito_backup_v1';
+    let db = null;
+    let cloudOk = false;
     let localActual = 'RAMOZI';
     let movimientos = [];
     let envios = [];
@@ -362,25 +270,42 @@
     let editGastoId = null;
     let guardando = false;
 
+    // Corte de cierre: entre 00:00 y 00:59 cuenta como el día anterior
     const hoyISO = () => {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      if (d.getHours() < 1) {
+        d.setDate(d.getDate() - 1);
+      }
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     };
-    const horaActual = () => {
-      const d = new Date();
-      return d.toTimeString().slice(0, 5);
-    };
+    const horaActual = () => new Date().toTimeString().slice(0,5);
     const fmt = (n) => 'S/ ' + Number(n || 0).toFixed(2);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    document.getElementById('brandDate').textContent = new Date().toLocaleDateString('es-PE', {
-      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
-    });
+    function guardarCacheLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ movimientos, envios })); } catch (_) {}
+    }
+    function cargarCacheLocal() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (raw) { movimientos = raw.movimientos || []; envios = raw.envios || []; }
+      } catch (_) {}
+    }
+
+    const fechaTexto = (() => {
+      const [y, m, d] = hoyISO().split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('es-PE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    })();
+    document.getElementById('brandDate').textContent = fechaTexto;
     document.getElementById('filtroMes').value = hoyISO().slice(0, 7);
     document.getElementById('eFecha').value = hoyISO();
+
+    function initSupabase() {
+      const key = SUPABASE_ANON_KEY.trim();
+      if (!key || key.includes('PEGA_AQUI')) return false;
+      db = window.supabase.createClient(SUPABASE_URL, key);
+      return true;
+    }
 
     function setLocal(loc) {
       localActual = loc;
@@ -415,10 +340,7 @@
     }
 
     function todoA(destino) {
-      const e = parseFloat(document.getElementById('vEfec').value) || 0;
-      const y = parseFloat(document.getElementById('vYape').value) || 0;
-      const t = parseFloat(document.getElementById('vTarj').value) || 0;
-      const total = e + y + t;
+      const total = (parseFloat(document.getElementById('vEfec').value)||0) + (parseFloat(document.getElementById('vYape').value)||0) + (parseFloat(document.getElementById('vTarj').value)||0);
       document.getElementById('vEfec').value = destino === 'efectivo' && total ? total.toFixed(2) : '';
       document.getElementById('vYape').value = destino === 'yape' && total ? total.toFixed(2) : '';
       document.getElementById('vTarj').value = destino === 'tarjeta' && total ? total.toFixed(2) : '';
@@ -427,11 +349,8 @@
 
     function limpiarVenta() {
       editVentaId = null;
-      document.getElementById('vDesc').value = '';
+      ['vDesc','vEfec','vYape','vTarj'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('vTalla').value = '-';
-      document.getElementById('vEfec').value = '';
-      document.getElementById('vYape').value = '';
-      document.getElementById('vTarj').value = '';
       document.getElementById('btnGuardarVenta').textContent = `Guardar Venta en ${localActual}`;
       document.getElementById('btnCancelVenta').style.display = 'none';
       actualizarTotalVenta();
@@ -439,24 +358,35 @@
 
     function limpiarGasto() {
       editGastoId = null;
-      document.getElementById('gDesc').value = '';
-      document.getElementById('gMonto').value = '';
+      ['gDesc','gMonto'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('btnGuardarGasto').textContent = `Guardar Gasto en ${localActual}`;
       document.getElementById('btnCancelGasto').style.display = 'none';
     }
 
     async function cargarDatos() {
       const status = document.getElementById('syncStatus');
+      cargarCacheLocal();
+      renderAll();
+      if (!initSupabase()) {
+        status.className = 'status err';
+        status.textContent = 'Falta pegar tu SUPABASE_ANON_KEY en index.html (modo local activo).';
+        return;
+      }
       const [mRes, eRes] = await Promise.all([
         db.from('movimientos').select('*').order('id', { ascending: false }),
         db.from('envios').select('*').order('id', { ascending: false })
       ]);
       if (mRes.error || eRes.error) {
-        status.textContent = 'Error conectando a Supabase. Revisa tu anon key o tablas.';
+        cloudOk = false;
+        status.className = 'status err';
+        status.textContent = 'Error Supabase: ' + (mRes.error?.message || eRes.error?.message);
         return;
       }
+      cloudOk = true;
       movimientos = mRes.data || [];
       envios = eRes.data || [];
+      guardarCacheLocal();
+      status.className = 'status ok';
       status.textContent = 'En línea · Sincronizado en tiempo real';
       renderAll();
     }
@@ -464,9 +394,9 @@
     async function guardarMovimiento(tipo) {
       if (guardando) return;
       const btn = tipo === 'venta' ? document.getElementById('btnGuardarVenta') : document.getElementById('btnGuardarGasto');
-      guardando = true;
-      btn.disabled = true;
+      guardando = true; btn.disabled = true;
       try {
+        let payload, editId;
         if (tipo === 'venta') {
           const desc = document.getElementById('vDesc').value.trim();
           const talla = document.getElementById('vTalla').value;
@@ -474,37 +404,35 @@
           const ya = parseFloat(document.getElementById('vYape').value) || 0;
           const ta = parseFloat(document.getElementById('vTarj').value) || 0;
           if (!desc || (ef + ya + ta) <= 0) return alert('Ingresa descripción y al menos un monto.');
-
-          const payload = { local: localActual, tipo: 'venta', descripcion: desc, talla, efectivo: ef, yape: ya, tarjeta: ta };
-          const res = editVentaId
-            ? await db.from('movimientos').update(payload).eq('id', editVentaId)
-            : await db.from('movimientos').insert({ ...payload, fecha: hoyISO(), hora: horaActual() });
-          if (res.error) return alert('Error al guardar venta: ' + res.error.message);
-          limpiarVenta();
+          payload = { local: localActual, tipo: 'venta', descripcion: desc, talla, efectivo: ef, yape: ya, tarjeta: ta };
+          editId = editVentaId;
         } else {
           const cat = document.getElementById('gCat').value;
           const medio = document.getElementById('gMedio').value;
           const desc = document.getElementById('gDesc').value.trim();
           const monto = parseFloat(document.getElementById('gMonto').value) || 0;
           if (!desc || monto <= 0) return alert('Ingresa concepto y monto.');
-
-          const payload = {
-            local: localActual, tipo: 'gasto', categoria: cat, descripcion: desc,
-            efectivo: medio === 'efectivo' ? monto : 0,
-            yape: medio === 'yape' ? monto : 0,
-            tarjeta: medio === 'tarjeta' ? monto : 0
-          };
-          const res = editGastoId
-            ? await db.from('movimientos').update(payload).eq('id', editGastoId)
-            : await db.from('movimientos').insert({ ...payload, fecha: hoyISO(), hora: horaActual() });
-          if (res.error) return alert('Error al guardar gasto: ' + res.error.message);
-          limpiarGasto();
+          payload = { local: localActual, tipo: 'gasto', categoria: cat, descripcion: desc, efectivo: medio==='efectivo'?monto:0, yape: medio==='yape'?monto:0, tarjeta: medio==='tarjeta'?monto:0 };
+          editId = editGastoId;
         }
-        await cargarDatos();
-      } finally {
-        guardando = false;
-        btn.disabled = false;
-      }
+
+        if (cloudOk && db) {
+          const res = editId
+            ? await db.from('movimientos').update(payload).eq('id', editId)
+            : await db.from('movimientos').insert({ ...payload, fecha: hoyISO(), hora: horaActual() });
+          if (res.error) return alert('Error al guardar en nube: ' + res.error.message);
+          await cargarDatos();
+        } else {
+          if (editId) {
+            movimientos = movimientos.map(m => m.id === editId ? { ...m, ...payload } : m);
+          } else {
+            movimientos.unshift({ id: Date.now(), ...payload, fecha: hoyISO(), hora: horaActual() });
+          }
+          guardarCacheLocal();
+          renderAll();
+        }
+        tipo === 'venta' ? limpiarVenta() : limpiarGasto();
+      } finally { guardando = false; btn.disabled = false; }
     }
 
     function editarMov(id) {
@@ -526,8 +454,7 @@
         editGastoId = m.id;
         document.getElementById('gCat').value = m.categoria || 'Gasto Operativo';
         document.getElementById('gDesc').value = m.descripcion;
-        const medio = m.efectivo > 0 ? 'efectivo' : (m.yape > 0 ? 'yape' : 'tarjeta');
-        document.getElementById('gMedio').value = medio;
+        document.getElementById('gMedio').value = m.efectivo > 0 ? 'efectivo' : (m.yape > 0 ? 'yape' : 'tarjeta');
         document.getElementById('gMonto').value = Math.max(m.efectivo, m.yape, m.tarjeta);
         document.getElementById('btnGuardarGasto').textContent = `Actualizar en ${m.local}`;
         document.getElementById('btnCancelGasto').style.display = 'block';
@@ -537,16 +464,20 @@
 
     async function borrarMov(id) {
       if (!confirm('¿Seguro que deseas borrar este registro?')) return;
-      const res = await db.from('movimientos').delete().eq('id', id);
-      if (res.error) return alert('Error al borrar: ' + res.error.message);
-      await cargarDatos();
+      if (cloudOk && db) {
+        const res = await db.from('movimientos').delete().eq('id', id);
+        if (res.error) return alert('Error al borrar: ' + res.error.message);
+        await cargarDatos();
+      } else {
+        movimientos = movimientos.filter(m => m.id !== id);
+        guardarCacheLocal(); renderAll();
+      }
     }
 
     async function guardarEnvio() {
       if (guardando) return;
       const btn = document.getElementById('btnGuardarEnvio');
-      guardando = true;
-      btn.disabled = true;
+      guardando = true; btn.disabled = true;
       try {
         const fecha = document.getElementById('eFecha').value || hoyISO();
         const courier = document.getElementById('eCourier').value.trim();
@@ -555,24 +486,99 @@
         const monto = parseFloat(document.getElementById('eMonto').value) || 0;
         const observaciones = document.getElementById('eObs').value.trim();
         if (!courier || !orden) return alert('Ingresa courier y número de orden/boleta.');
-        const res = await db.from('envios').insert({ local: localActual, fecha, courier, orden, bultos, monto, observaciones });
-        if (res.error) return alert('Error al guardar envío: ' + res.error.message);
-        document.getElementById('eCourier').value = '';
-        document.getElementById('eOrden').value = '';
-        document.getElementById('eMonto').value = '';
-        document.getElementById('eObs').value = '';
-        await cargarDatos();
-      } finally {
-        guardando = false;
-        btn.disabled = false;
-      }
+        const row = { local: localActual, fecha, courier, orden, bultos, monto, observaciones };
+        if (cloudOk && db) {
+          const res = await db.from('envios').insert(row);
+          if (res.error) return alert('Error al guardar envío: ' + res.error.message);
+          await cargarDatos();
+        } else {
+          envios.unshift({ id: Date.now(), ...row });
+          guardarCacheLocal(); renderAll();
+        }
+        ['eCourier','eOrden','eMonto','eObs'].forEach(id => document.getElementById(id).value = '');
+      } finally { guardando = false; btn.disabled = false; }
     }
 
     async function borrarEnvio(id) {
       if (!confirm('¿Borrar este envío?')) return;
-      const res = await db.from('envios').delete().eq('id', id);
-      if (res.error) return alert('Error al borrar envío: ' + res.error.message);
-      await cargarDatos();
+      if (cloudOk && db) {
+        const res = await db.from('envios').delete().eq('id', id);
+        if (res.error) return alert('Error al borrar envío: ' + res.error.message);
+        await cargarDatos();
+      } else {
+        envios = envios.filter(e => e.id !== id);
+        guardarCacheLocal(); renderAll();
+      }
+    }
+
+    function descargarArchivo(nombre, contenido, mime) {
+      const blob = new Blob([contenido], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nombre; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportarJSON() {
+      const data = JSON.stringify({ version: 2, exportado_en: new Date().toISOString(), movimientos, envios }, null, 2);
+      descargarArchivo(`respaldo_ramozi_luchito_${hoyISO()}.json`, data, 'application/json');
+    }
+
+    function exportarCSV() {
+      const filas = [['Local','Tipo','Fecha','Hora','Categoria','Descripcion','Talla','Efectivo','Yape','Tarjeta','Total']];
+      movimientos.forEach(m => {
+        const tot = Number(m.efectivo)+Number(m.yape)+Number(m.tarjeta);
+        filas.push([m.local,m.tipo,m.fecha,m.hora||'',m.categoria||'',m.descripcion,m.talla||'',m.efectivo,m.yape,m.tarjeta,tot.toFixed(2)]);
+      });
+      const csv = filas.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+      descargarArchivo(`reporte_ramozi_luchito_${hoyISO()}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8;');
+    }
+
+    async function importarJSON(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const mImport = Array.isArray(parsed.movimientos) ? parsed.movimientos : (Array.isArray(parsed.records) ? parsed.records : []);
+        const eImport = Array.isArray(parsed.envios) ? parsed.envios : (Array.isArray(parsed.shipments) ? parsed.shipments : []);
+        if (!confirm(`¿Restaurar ${mImport.length} movimientos y ${eImport.length} envíos?`)) return;
+
+        if (cloudOk && db && mImport.length) {
+          const cleanM = mImport.map(r => ({
+            local: r.local === 'LUCHITO' ? 'LUCHITO' : 'RAMOZI',
+            tipo: (r.tipo === 'gasto' || r.kind === 'gasto') ? 'gasto' : 'venta',
+            fecha: r.fecha || r.date || hoyISO(),
+            hora: r.hora || r.time || '00:00',
+            descripcion: r.descripcion || r.description || 'Importado',
+            talla: r.talla || r.size || '-',
+            categoria: r.categoria || '',
+            efectivo: Number(r.efectivo) || 0,
+            yape: Number(r.yape) || 0,
+            tarjeta: Number(r.tarjeta) || 0
+          }));
+          const resM = await db.from('movimientos').insert(cleanM);
+          if (resM.error) return alert('Error restaurando movimientos: ' + resM.error.message);
+        }
+        if (cloudOk && db && eImport.length) {
+          const cleanE = eImport.map(e => ({
+            local: e.local === 'LUCHITO' ? 'LUCHITO' : 'RAMOZI',
+            fecha: e.fecha || e.date || hoyISO(),
+            courier: e.courier || 'Courier',
+            orden: e.orden || e.doc || '-',
+            bultos: Number(e.bultos || e.packages) || 1,
+            monto: Number(e.monto || e.amount) || 0,
+            observaciones: e.observaciones || e.notes || ''
+          }));
+          const resE = await db.from('envios').insert(cleanE);
+          if (resE.error) return alert('Error restaurando envíos: ' + resE.error.message);
+        }
+        await cargarDatos();
+        alert('Respaldo restaurado correctamente.');
+      } catch (err) {
+        alert('Archivo JSON inválido: ' + err.message);
+      } finally {
+        ev.target.value = '';
+      }
     }
 
     function renderAll() {
@@ -587,51 +593,21 @@
 
       document.getElementById('listaVentas').innerHTML = ventasHoy.map(m => {
         const tot = Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta);
-        const det = [
-          m.efectivo > 0 ? `Efec. ${fmt(m.efectivo)}` : '',
-          m.yape > 0 ? `Yape ${fmt(m.yape)}` : '',
-          m.tarjeta > 0 ? `Tarj. ${fmt(m.tarjeta)}` : ''
-        ].filter(Boolean).join(' · ');
-        return `
-          <div class="item">
-            <div class="item-top">
-              <div><span class="tag ${m.local === 'LUCHITO' ? 'luchito' : ''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)} ${m.talla !== '-' ? '('+esc(m.talla)+')' : ''}</span></div>
-              <div class="item-amount">${fmt(tot)}</div>
-            </div>
-            <div class="item-bottom">
-              <span>${esc(m.hora)} · ${det}</span>
-              <span class="item-actions">
-                <button onclick="editarMov(${m.id})">Editar</button>
-                <button class="del" onclick="borrarMov(${m.id})">Borrar</button>
-              </span>
-            </div>
-          </div>`;
+        const det = [m.efectivo>0?`Efec. ${fmt(m.efectivo)}`:'', m.yape>0?`Yape ${fmt(m.yape)}`:'', m.tarjeta>0?`Tarj. ${fmt(m.tarjeta)}`:''].filter(Boolean).join(' · ');
+        return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)} ${m.talla&&m.talla!=='-'?'('+esc(m.talla)+')':''}</span></div><div class="item-amount">${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.hora||'')} · ${det}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
       }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin ventas hoy.</p>';
 
       const gastosHoy = movimientos.filter(m => m.tipo === 'gasto' && m.fecha === hoy && m.local === localActual);
       document.getElementById('listaGastos').innerHTML = gastosHoy.map(m => {
         const tot = Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta);
-        return `
-          <div class="item">
-            <div class="item-top">
-              <div><span class="tag ${m.local === 'LUCHITO' ? 'luchito' : ''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)}</span></div>
-              <div class="item-amount" style="color:var(--danger);">- ${fmt(tot)}</div>
-            </div>
-            <div class="item-bottom">
-              <span>${esc(m.categoria || 'Gasto')}</span>
-              <span class="item-actions">
-                <button onclick="editarMov(${m.id})">Editar</button>
-                <button class="del" onclick="borrarMov(${m.id})">Borrar</button>
-              </span>
-            </div>
-          </div>`;
+        return `<div class="item"><div class="item-top"><div><span class="tag ${m.local==='LUCHITO'?'luchito':''}">${esc(m.local)}</span><span class="item-title">${esc(m.descripcion)}</span></div><div class="item-amount" style="color:var(--danger);">- ${fmt(tot)}</div></div><div class="item-bottom"><span>${esc(m.categoria||'Gasto')}</span><span class="item-actions"><button onclick="editarMov(${m.id})">Editar</button><button class="del" onclick="borrarMov(${m.id})">Borrar</button></span></div></div>`;
       }).join('') || '<p style="color:var(--muted);font-size:13px;">Sin gastos hoy.</p>';
 
       const cajaMovs = movimientos.filter(m => m.fecha === hoy && (filtroC === 'AMBOS' || m.local === localActual));
-      const cEf = cajaMovs.filter(m => m.tipo === 'venta').reduce((s, m) => s + Number(m.efectivo), 0);
-      const cYa = cajaMovs.filter(m => m.tipo === 'venta').reduce((s, m) => s + Number(m.yape), 0);
-      const cTa = cajaMovs.filter(m => m.tipo === 'venta').reduce((s, m) => s + Number(m.tarjeta), 0);
-      const gEf = cajaMovs.filter(m => m.tipo === 'gasto').reduce((s, m) => s + Number(m.efectivo), 0);
+      const cEf = cajaMovs.filter(m=>m.tipo==='venta').reduce((s,m)=>s+Number(m.efectivo),0);
+      const cYa = cajaMovs.filter(m=>m.tipo==='venta').reduce((s,m)=>s+Number(m.yape),0);
+      const cTa = cajaMovs.filter(m=>m.tipo==='venta').reduce((s,m)=>s+Number(m.tarjeta),0);
+      const gEf = cajaMovs.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+Number(m.efectivo),0);
       document.getElementById('cEfec').textContent = fmt(cEf);
       document.getElementById('cYape').textContent = fmt(cYa);
       document.getElementById('cTarj').textContent = fmt(cTa);
@@ -639,36 +615,33 @@
       document.getElementById('cEfecCaja').textContent = fmt(cEf - gEf);
 
       const mesMovs = movimientos.filter(m => (m.fecha || '').startsWith(mes) && m.local === localActual);
-      const rV = mesMovs.filter(m => m.tipo === 'venta').reduce((s, m) => s + Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta), 0);
-      const rG = mesMovs.filter(m => m.tipo === 'gasto').reduce((s, m) => s + Number(m.efectivo) + Number(m.yape) + Number(m.tarjeta), 0);
-      const rY = mesMovs.filter(m => m.tipo === 'venta').reduce((s, m) => s + Number(m.yape), 0);
-      const rT = mesMovs.filter(m => m.tipo === 'venta').reduce((s, m) => s + Number(m.tarjeta), 0);
+      const vMovs = mesMovs.filter(m => m.tipo === 'venta');
+      const rV = vMovs.reduce((s,m)=>s+Number(m.efectivo)+Number(m.yape)+Number(m.tarjeta),0);
+      const rG = mesMovs.filter(m=>m.tipo==='gasto').reduce((s,m)=>s+Number(m.efectivo)+Number(m.yape)+Number(m.tarjeta),0);
+      const rE = vMovs.reduce((s,m)=>s+Number(m.efectivo),0);
+      const rY = vMovs.reduce((s,m)=>s+Number(m.yape),0);
+      const rT = vMovs.reduce((s,m)=>s+Number(m.tarjeta),0);
       document.getElementById('rVentas').textContent = fmt(rV);
       document.getElementById('rGastos').textContent = fmt(rG);
       document.getElementById('rGanancia').textContent = fmt(rV - rG);
-      document.getElementById('rYape').textContent = fmt(rY);
-      document.getElementById('rTarj').textContent = fmt(rT);
+      const pct = (v) => rV > 0 ? Math.round((v / rV) * 100) : 0;
+      document.getElementById('pEfecTxt').textContent = `${fmt(rE)} (${pct(rE)}%)`;
+      document.getElementById('pYapeTxt').textContent = `${fmt(rY)} (${pct(rY)}%)`;
+      document.getElementById('pTarjTxt').textContent = `${fmt(rT)} (${pct(rT)}%)`;
+      document.getElementById('pEfecBar').style.width = pct(rE) + '%';
+      document.getElementById('pYapeBar').style.width = pct(rY) + '%';
+      document.getElementById('pTarjBar').style.width = pct(rT) + '%';
 
-      document.getElementById('listaEnvios').innerHTML = envios.map(e => `
-        <div class="item">
-          <div class="item-top">
-            <div><span class="tag ${e.local === 'LUCHITO' ? 'luchito' : ''}">${esc(e.local)}</span><span class="item-title">${esc(e.courier)} · ${esc(e.orden)}</span></div>
-            <div class="item-amount">${fmt(e.monto)}</div>
-          </div>
-          <div class="item-bottom">
-            <span>${esc(e.fecha)} · ${esc(e.bultos)} bulto(s) ${e.observaciones ? '· '+esc(e.observaciones) : ''}</span>
-            <span class="item-actions"><button class="del" onclick="borrarEnvio(${e.id})">Borrar</button></span>
-          </div>
-        </div>
-      `).join('') || '<p style="color:var(--muted);font-size:13px;">Sin envíos registrados.</p>';
+      document.getElementById('listaEnvios').innerHTML = envios.map(e => `<div class="item"><div class="item-top"><div><span class="tag ${e.local==='LUCHITO'?'luchito':''}">${esc(e.local)}</span><span class="item-title">${esc(e.courier)} · ${esc(e.orden)}</span></div><div class="item-amount">${fmt(e.monto)}</div></div><div class="item-bottom"><span>${esc(e.fecha)} · ${esc(e.bultos)} bulto(s) ${e.observaciones?'· '+esc(e.observaciones):''}</span><span class="item-actions"><button class="del" onclick="borrarEnvio(${e.id})">Borrar</button></span></div></div>`).join('') || '<p style="color:var(--muted);font-size:13px;">Sin envíos registrados.</p>';
     }
 
-    db.channel('cambios-vivo')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, () => cargarDatos())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'envios' }, () => cargarDatos())
-      .subscribe();
-
     cargarDatos();
+    if (db) {
+      db.channel('cambios-vivo')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, () => cargarDatos())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'envios' }, () => cargarDatos())
+        .subscribe();
+    }
   </script>
 </body>
 </html>
