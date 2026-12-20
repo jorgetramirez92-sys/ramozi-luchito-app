@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RAMOZI & LUCHITO - Control en la Nube</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280;
@@ -81,7 +80,7 @@
     .nav button.active { color: var(--green); }
     .section { display: none; }
     .section.active { display: block; }
-    .status { font-size: 11px; text-align: center; color: var(--muted); margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; }
+    .status { font-size: 11px; text-align: center; color: var(--muted); margin-bottom: 8px; padding: 6px 10px; border-radius: 8px; word-break: break-word; }
     .status.ok { background: #ecfdf5; color: #065f46; font-weight: 700; }
     .status.err { background: #fee2e2; color: var(--danger); font-weight: 700; }
   </style>
@@ -253,15 +252,11 @@
   </nav>
 
   <script>
-    // =========================================================================
-    // PEGA AQUÍ TU CLAVE PÚBLICA DE SUPABASE (Settings -> API Keys -> anon/public)
-    // =========================================================================
     const SUPABASE_URL = 'https://uxafmklxazxnqhnjcuvy.supabase.co';
-    const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_ANON_KEY';
-    // =========================================================================
+    // Si sb_publishable_... falla en tu proyecto, pega aquí la clave legacy anon (eyJ...)
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4YWZta2x4YXp4bnFobmpjdXZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDAxMzEsImV4cCI6MjExMzMxNjEzMX0.i1r0O6vOuDY02AyuLTx4cSrH9pxAZpNlcIz2ktu09YI;
 
     const STORAGE_KEY = 'ramozi_luchito_backup_v1';
-    let db = null;
     let cloudOk = false;
     let localActual = 'RAMOZI';
     let movimientos = [];
@@ -270,12 +265,9 @@
     let editGastoId = null;
     let guardando = false;
 
-    // Corte de cierre: entre 00:00 y 00:59 cuenta como el día anterior
     const hoyISO = () => {
       const d = new Date();
-      if (d.getHours() < 1) {
-        d.setDate(d.getDate() - 1);
-      }
+      if (d.getHours() < 1) d.setDate(d.getDate() - 1);
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     };
     const horaActual = () => new Date().toTimeString().slice(0,5);
@@ -292,6 +284,26 @@
       } catch (_) {}
     }
 
+    async function sbFetch(path, opts = {}) {
+      const key = SUPABASE_KEY.trim();
+      const headers = {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        Prefer: opts.prefer || 'return=representation',
+        ...(opts.headers || {})
+      };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...opts, headers });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+      if (!res.ok) {
+        const msg = (data && data.message) ? data.message : `HTTP ${res.status}`;
+        throw new Error(`${msg} (HTTP ${res.status})`);
+      }
+      return data;
+    }
+
     const fechaTexto = (() => {
       const [y, m, d] = hoyISO().split('-').map(Number);
       return new Date(y, m - 1, d).toLocaleDateString('es-PE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
@@ -299,13 +311,6 @@
     document.getElementById('brandDate').textContent = fechaTexto;
     document.getElementById('filtroMes').value = hoyISO().slice(0, 7);
     document.getElementById('eFecha').value = hoyISO();
-
-    function initSupabase() {
-      const key = SUPABASE_ANON_KEY.trim();
-      if (!key || key.includes('PEGA_AQUI')) return false;
-      db = window.supabase.createClient(SUPABASE_URL, key);
-      return true;
-    }
 
     function setLocal(loc) {
       localActual = loc;
@@ -333,10 +338,8 @@
     }
 
     function actualizarTotalVenta() {
-      const e = parseFloat(document.getElementById('vEfec').value) || 0;
-      const y = parseFloat(document.getElementById('vYape').value) || 0;
-      const t = parseFloat(document.getElementById('vTarj').value) || 0;
-      document.getElementById('vTotalDisplay').textContent = fmt(e + y + t);
+      const total = (parseFloat(document.getElementById('vEfec').value)||0) + (parseFloat(document.getElementById('vYape').value)||0) + (parseFloat(document.getElementById('vTarj').value)||0);
+      document.getElementById('vTotalDisplay').textContent = fmt(total);
     }
 
     function todoA(destino) {
@@ -367,27 +370,22 @@
       const status = document.getElementById('syncStatus');
       cargarCacheLocal();
       renderAll();
-      if (!initSupabase()) {
-        status.className = 'status err';
-        status.textContent = 'Falta pegar tu SUPABASE_ANON_KEY en index.html (modo local activo).';
-        return;
-      }
-      const [mRes, eRes] = await Promise.all([
-        db.from('movimientos').select('*').order('id', { ascending: false }),
-        db.from('envios').select('*').order('id', { ascending: false })
-      ]);
-      if (mRes.error || eRes.error) {
+      try {
+        const [mData, eData] = await Promise.all([
+          sbFetch('movimientos?select=*&order=id.desc'),
+          sbFetch('envios?select=*&order=id.desc')
+        ]);
+        cloudOk = true;
+        movimientos = Array.isArray(mData) ? mData : [];
+        envios = Array.isArray(eData) ? eData : [];
+        guardarCacheLocal();
+        status.className = 'status ok';
+        status.textContent = 'En línea · Sincronizado con Supabase';
+      } catch (err) {
         cloudOk = false;
         status.className = 'status err';
-        status.textContent = 'Error Supabase: ' + (mRes.error?.message || eRes.error?.message);
-        return;
+        status.textContent = `Nube: ${err.message} · Usa clave anon legacy (eyJ...) o Respaldo .json`;
       }
-      cloudOk = true;
-      movimientos = mRes.data || [];
-      envios = eRes.data || [];
-      guardarCacheLocal();
-      status.className = 'status ok';
-      status.textContent = 'En línea · Sincronizado en tiempo real';
       renderAll();
     }
 
@@ -416,22 +414,21 @@
           editId = editGastoId;
         }
 
-        if (cloudOk && db) {
-          const res = editId
-            ? await db.from('movimientos').update(payload).eq('id', editId)
-            : await db.from('movimientos').insert({ ...payload, fecha: hoyISO(), hora: horaActual() });
-          if (res.error) return alert('Error al guardar en nube: ' + res.error.message);
+        if (cloudOk) {
+          if (editId) {
+            await sbFetch(`movimientos?id=eq.${editId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          } else {
+            await sbFetch('movimientos', { method: 'POST', body: JSON.stringify({ ...payload, fecha: hoyISO(), hora: horaActual() }) });
+          }
           await cargarDatos();
         } else {
-          if (editId) {
-            movimientos = movimientos.map(m => m.id === editId ? { ...m, ...payload } : m);
-          } else {
-            movimientos.unshift({ id: Date.now(), ...payload, fecha: hoyISO(), hora: horaActual() });
-          }
-          guardarCacheLocal();
-          renderAll();
+          if (editId) movimientos = movimientos.map(m => m.id === editId ? { ...m, ...payload } : m);
+          else movimientos.unshift({ id: Date.now(), ...payload, fecha: hoyISO(), hora: horaActual() });
+          guardarCacheLocal(); renderAll();
         }
         tipo === 'venta' ? limpiarVenta() : limpiarGasto();
+      } catch (err) {
+        alert('Error al guardar: ' + err.message);
       } finally { guardando = false; btn.disabled = false; }
     }
 
@@ -464,14 +461,10 @@
 
     async function borrarMov(id) {
       if (!confirm('¿Seguro que deseas borrar este registro?')) return;
-      if (cloudOk && db) {
-        const res = await db.from('movimientos').delete().eq('id', id);
-        if (res.error) return alert('Error al borrar: ' + res.error.message);
-        await cargarDatos();
-      } else {
-        movimientos = movimientos.filter(m => m.id !== id);
-        guardarCacheLocal(); renderAll();
-      }
+      try {
+        if (cloudOk) { await sbFetch(`movimientos?id=eq.${id}`, { method: 'DELETE' }); await cargarDatos(); }
+        else { movimientos = movimientos.filter(m => m.id !== id); guardarCacheLocal(); renderAll(); }
+      } catch (err) { alert('Error al borrar: ' + err.message); }
     }
 
     async function guardarEnvio() {
@@ -487,28 +480,19 @@
         const observaciones = document.getElementById('eObs').value.trim();
         if (!courier || !orden) return alert('Ingresa courier y número de orden/boleta.');
         const row = { local: localActual, fecha, courier, orden, bultos, monto, observaciones };
-        if (cloudOk && db) {
-          const res = await db.from('envios').insert(row);
-          if (res.error) return alert('Error al guardar envío: ' + res.error.message);
-          await cargarDatos();
-        } else {
-          envios.unshift({ id: Date.now(), ...row });
-          guardarCacheLocal(); renderAll();
-        }
+        if (cloudOk) { await sbFetch('envios', { method: 'POST', body: JSON.stringify(row) }); await cargarDatos(); }
+        else { envios.unshift({ id: Date.now(), ...row }); guardarCacheLocal(); renderAll(); }
         ['eCourier','eOrden','eMonto','eObs'].forEach(id => document.getElementById(id).value = '');
-      } finally { guardando = false; btn.disabled = false; }
+      } catch (err) { alert('Error al guardar envío: ' + err.message); }
+      finally { guardando = false; btn.disabled = false; }
     }
 
     async function borrarEnvio(id) {
       if (!confirm('¿Borrar este envío?')) return;
-      if (cloudOk && db) {
-        const res = await db.from('envios').delete().eq('id', id);
-        if (res.error) return alert('Error al borrar envío: ' + res.error.message);
-        await cargarDatos();
-      } else {
-        envios = envios.filter(e => e.id !== id);
-        guardarCacheLocal(); renderAll();
-      }
+      try {
+        if (cloudOk) { await sbFetch(`envios?id=eq.${id}`, { method: 'DELETE' }); await cargarDatos(); }
+        else { envios = envios.filter(e => e.id !== id); guardarCacheLocal(); renderAll(); }
+      } catch (err) { alert('Error al borrar envío: ' + err.message); }
     }
 
     function descargarArchivo(nombre, contenido, mime) {
@@ -542,43 +526,39 @@
         const mImport = Array.isArray(parsed.movimientos) ? parsed.movimientos : (Array.isArray(parsed.records) ? parsed.records : []);
         const eImport = Array.isArray(parsed.envios) ? parsed.envios : (Array.isArray(parsed.shipments) ? parsed.shipments : []);
         if (!confirm(`¿Restaurar ${mImport.length} movimientos y ${eImport.length} envíos?`)) return;
-
-        if (cloudOk && db && mImport.length) {
-          const cleanM = mImport.map(r => ({
-            local: r.local === 'LUCHITO' ? 'LUCHITO' : 'RAMOZI',
-            tipo: (r.tipo === 'gasto' || r.kind === 'gasto') ? 'gasto' : 'venta',
-            fecha: r.fecha || r.date || hoyISO(),
-            hora: r.hora || r.time || '00:00',
-            descripcion: r.descripcion || r.description || 'Importado',
-            talla: r.talla || r.size || '-',
-            categoria: r.categoria || '',
-            efectivo: Number(r.efectivo) || 0,
-            yape: Number(r.yape) || 0,
-            tarjeta: Number(r.tarjeta) || 0
-          }));
-          const resM = await db.from('movimientos').insert(cleanM);
-          if (resM.error) return alert('Error restaurando movimientos: ' + resM.error.message);
+        const cleanM = mImport.map(r => ({
+          local: r.local === 'LUCHITO' ? 'LUCHITO' : 'RAMOZI',
+          tipo: (r.tipo === 'gasto' || r.kind === 'gasto') ? 'gasto' : 'venta',
+          fecha: r.fecha || r.date || hoyISO(),
+          hora: r.hora || r.time || '00:00',
+          descripcion: r.descripcion || r.description || 'Importado',
+          talla: r.talla || r.size || '-',
+          categoria: r.categoria || '',
+          efectivo: Number(r.efectivo) || 0,
+          yape: Number(r.yape) || 0,
+          tarjeta: Number(r.tarjeta) || 0
+        }));
+        const cleanE = eImport.map(e => ({
+          local: e.local === 'LUCHITO' ? 'LUCHITO' : 'RAMOZI',
+          fecha: e.fecha || e.date || hoyISO(),
+          courier: e.courier || 'Courier',
+          orden: e.orden || e.doc || '-',
+          bultos: Number(e.bultos || e.packages) || 1,
+          monto: Number(e.monto || e.amount) || 0,
+          observaciones: e.observaciones || e.notes || ''
+        }));
+        if (cloudOk) {
+          if (cleanM.length) await sbFetch('movimientos', { method: 'POST', body: JSON.stringify(cleanM) });
+          if (cleanE.length) await sbFetch('envios', { method: 'POST', body: JSON.stringify(cleanE) });
+          await cargarDatos();
+        } else {
+          movimientos = cleanM.map((x, i) => ({ id: Date.now() + i, ...x }));
+          envios = cleanE.map((x, i) => ({ id: Date.now() + 50000 + i, ...x }));
+          guardarCacheLocal(); renderAll();
         }
-        if (cloudOk && db && eImport.length) {
-          const cleanE = eImport.map(e => ({
-            local: e.local === 'LUCHITO' ? 'LUCHITO' : 'RAMOZI',
-            fecha: e.fecha || e.date || hoyISO(),
-            courier: e.courier || 'Courier',
-            orden: e.orden || e.doc || '-',
-            bultos: Number(e.bultos || e.packages) || 1,
-            monto: Number(e.monto || e.amount) || 0,
-            observaciones: e.observaciones || e.notes || ''
-          }));
-          const resE = await db.from('envios').insert(cleanE);
-          if (resE.error) return alert('Error restaurando envíos: ' + resE.error.message);
-        }
-        await cargarDatos();
         alert('Respaldo restaurado correctamente.');
-      } catch (err) {
-        alert('Archivo JSON inválido: ' + err.message);
-      } finally {
-        ev.target.value = '';
-      }
+      } catch (err) { alert('Error al restaurar: ' + err.message); }
+      finally { ev.target.value = ''; }
     }
 
     function renderAll() {
@@ -636,12 +616,7 @@
     }
 
     cargarDatos();
-    if (db) {
-      db.channel('cambios-vivo')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'movimientos' }, () => cargarDatos())
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'envios' }, () => cargarDatos())
-        .subscribe();
-    }
+    setInterval(() => { if (cloudOk) cargarDatos(); }, 15000);
   </script>
 </body>
 </html>
