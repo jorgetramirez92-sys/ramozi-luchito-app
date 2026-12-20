@@ -253,8 +253,7 @@
 
   <script>
     const SUPABASE_URL = 'https://uxafmklxazxnqhnjcuvy.supabase.co';
-    // Si sb_publishable_... falla en tu proyecto, pega aquí la clave legacy anon (eyJ...)
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4YWZta2x4YXp4bnFobmpjdXZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDAxMzEsImV4cCI6MjExMzMxNjEzMX0.i1r0O6vOuDY02AyuLTx4cSrH9pxAZpNlcIz2ktu09YI;
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4YWZta2x4YXp4bnFobmpjdXZ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NDAxMzEsImV4cCI6MjExMzMxNjEzMX0.i1r0O6vOuDY02AyuLTx4cSrH9pxAZpNlcIz2ktu09YI';
 
     const STORAGE_KEY = 'ramozi_luchito_backup_v1';
     let cloudOk = false;
@@ -384,7 +383,7 @@
       } catch (err) {
         cloudOk = false;
         status.className = 'status err';
-        status.textContent = `Nube: ${err.message} · Usa clave anon legacy (eyJ...) o Respaldo .json`;
+        status.textContent = `Nube: ${err.message}`;
       }
       renderAll();
     }
